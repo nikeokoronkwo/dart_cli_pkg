@@ -5,6 +5,9 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:cli_pkg/src/standalone/architecture.dart';
+import 'package:cli_pkg/src/standalone/cli_platform.dart';
+import 'package:cli_pkg/src/standalone/operating_system.dart';
 import 'package:crypto/crypto.dart';
 import 'package:glob/glob.dart';
 import 'package:glob/list_local_fs.dart';
@@ -239,3 +242,20 @@ String _classify(Version version) => version
       (match) => match[1]!.toUpperCase(),
     )
     .replaceAll('+', 'x');
+
+/// Provides a helper function for finding the path of a dependency with a given
+/// version in Homebrew. This is meant to be used as a helper for direct
+/// dependencies of the given package
+String homebrewDependencyPath(String name, {Version? version = null}) {
+  if (CliPlatform.current.os != OperatingSystem.macos)
+    throw Exception(
+      'Cannot find homebrew path on platform ${CliPlatform.current.os}: '
+      'Unsupported platform',
+    );
+
+  final prefix = CliPlatform.current.arch == Architecture.x64
+      ? '/usr/local'
+      : '/opt/homebrew';
+  final suffix = version != null ? 'Cellar/$name/$version' : 'opt/$name';
+  return p.join(prefix, suffix);
+}

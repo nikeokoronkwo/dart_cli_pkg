@@ -18,6 +18,7 @@ import 'dart:io';
 import 'package:grinder/grinder.dart';
 import 'package:meta/meta.dart';
 import 'package:path/path.dart' as p;
+import 'package:pub_semver/pub_semver.dart';
 import 'package:xml/xml.dart';
 
 import 'config_variable.dart';
@@ -357,4 +358,11 @@ String _pathToElement(XmlNode? parent, String name) {
   }
 
   return nesting.reversed.join(" > ");
+}
+
+/// Provides a helper function for finding the path of a dependency with a given
+/// version in Chocolatey. This is meant to be used as a helper for direct
+/// dependencies of the given package
+String chocoDependencyPath(String name) {
+  return p.windows.join('C:', 'ProgramData', 'Chocolatey', 'lib', name);
 }
